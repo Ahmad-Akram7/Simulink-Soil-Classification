@@ -1,272 +1,147 @@
-<div align="center">
+# Soil Classification Models in MATLAB/Simulink
 
-<br/>
+This repository contains two Simulink models that demonstrate selected parts of the Unified Soil Classification System (USCS) and the AASHTO soil classification system. The project is intended for learning and coursework: it makes a small set of soil-property inputs visible as a block-based calculation workflow.
 
-```
- ____  _____  ____  __      ___   __   ____  ____  ____  ____
-/ ___)(  _  )(_  _)(  )    / __) (  ) (  __)(_  _)(_  _)(_  _)
-\___ \ )(_)(  _)(_  )(__  ( (__   )(   ) _)   )(    )(   _)(_
-(____/(_____)(____)(____)  \___) (__) (__)   (__)  (__) (____) 
-```
+> **Important scope note**
+>
+> These models are simplified demonstrations, not complete implementations of ASTM D2487 or AASHTO M 145. The documented three-input interface is not sufficient to classify every soil group under either system. In particular, full USCS classification requires gradation information for coarse-grained soils, while AASHTO classification uses additional sieve-analysis results and may require a Group Index calculation. Do not use the displayed result as a geotechnical design decision or a substitute for a laboratory classification report.
 
-# 🪨 Simulink Soil Classification Models
+## Models included
 
-**USCS & AASHTO Soil Classification — Powered by MATLAB/Simulink**
+| Model | Standard referenced | What this project demonstrates |
+|---|---|---|
+| USCS | ASTM D2487 | A simplified plasticity-based distinction for selected fine-grained soils |
+| AASHTO | AASHTO M 145 | A simplified group classification demonstration using limited soil-property inputs |
 
-[![MATLAB](https://img.shields.io/badge/MATLAB-R2023b%2B-0076A8?style=for-the-badge&logo=mathworks&logoColor=white)](https://www.mathworks.com/products/matlab.html)
-[![Simulink](https://img.shields.io/badge/Simulink-R2023b%2B-e60000?style=for-the-badge&logo=mathworks&logoColor=white)](https://www.mathworks.com/products/simulink.html)
-[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](https://opensource.org/licenses/MIT)
-[![Standard: ASTM D2487](https://img.shields.io/badge/Standard-ASTM%20D2487-f59e0b?style=for-the-badge)]()
-[![Standard: AASHTO M145](https://img.shields.io/badge/Standard-AASHTO%20M145-8b5cf6?style=for-the-badge)]()
+The models are useful for inspecting the decision logic and understanding how Atterberg limits relate to soil classification. Their output coverage is limited to the cases implemented in the Simulink diagrams.
 
-*An educational toolkit for civil engineers and students — classify soils in seconds, straight from Simulink.*
+## Requirements
 
-[📦 Get Started](#-getting-started) · [📐 Models](#-models-overview) · [🧪 Example](#-example-run) · [🤝 Contributing](#-contributing)
+- MATLAB R2023b or later is specified by the project.
+- Simulink.
 
-</div>
+## Get started
 
----
+Clone the repository:
 
-## 📌 What Is This?
-
-This repository provides **two plug-and-play Simulink models** that classify soil samples using the two most widely used geotechnical standards:
-
-| Model | Standard | Purpose |
-|-------|----------|---------|
-| 🟦 **USCS** | ASTM D2487 | Fine-grained soil classification (CH, CL, MH, ML…) |
-| 🟧 **AASHTO** | AASHTO M 145 | Highway subgrade suitability (A-1 through A-7-6) |
-
-Both models accept the same three laboratory inputs and instantly output a standardized soil group symbol — no coding required.
-
-> **Who is this for?**
-> - 🎓 Civil engineering students learning soil mechanics
-> - 🏗️ Geotechnical engineers wanting a fast sanity-check tool
-> - 🧑‍🏫 Instructors looking for visual, interactive teaching aids
-
----
-
-## ⚡ Getting Started
-
-### Prerequisites
-
-Make sure you have the following installed:
-
-- [MATLAB R2023b+](https://www.mathworks.com/products/matlab.html)
-- [Simulink](https://www.mathworks.com/products/simulink.html) (included with most MATLAB licenses)
-
-### 1 — Clone the Repository
-
-```bash
+~~~bash
 git clone https://github.com/Ahmad-Akram7/Simulink-Soil-Classification.git
 cd Simulink-Soil-Classification
-```
+~~~
 
-### 2 — Open a Model
+Open the relevant model file from MATLAB:
 
-Navigate to either model folder and open the `.slx` file:
+- USCS_Model/USCS_Soil_Model.slx
+- AASHTO_Model/AASHTO_Soil_Model.slx
 
-```
-USCS_Model/
-└── USCS_Soil_Model.slx   ← Open this in Simulink
+In each model, the README identifies three Constant blocks:
 
-AASHTO_Model/
-└── AASHTO_Soil_Model.slx ← Or this one
-```
-
-### 3 — Set Your Inputs
-
-On the **left side** of the model, locate the three `Constant` input blocks:
-
-| Block Name | Description | Typical Range |
+| Block | Meaning | Documented input range |
 |---|---|---|
-| `PercentPassing200` | % of soil passing sieve #200 | 0 – 100 |
-| `LiquidLimit` | Atterberg Liquid Limit (LL) | 20 – 100+ |
-| `PlasticLimit` | Atterberg Plastic Limit (PL) | 10 – 60+ |
+| PercentPassing200 | Percentage passing the No. 200 (0.075 mm) sieve | 0–100% |
+| LiquidLimit | Liquid limit, LL | approximately 20–100+ |
+| PlasticLimit | Plastic limit, PL | approximately 10–60+ |
 
-> 💡 **Tip:** Double-click any `Constant` block to edit its value.
+Edit the Constant block values, run the model, and inspect the Display block. Confirm the actual block names, units, and supported input ranges in the model before running a new case.
 
-### 4 — Run & Read Output
+## USCS model
 
-Click the **▶ Run** button in the Simulink toolbar.  
-The **Display** block on the right shows your classification result immediately.
+The USCS model is documented as using the percentage passing the No. 200 sieve and Atterberg limits to demonstrate selected fine-grained soil groups.
 
----
+The simplified logic shown in the original project is:
 
-## 📐 Models Overview
+1. Use the percentage passing No. 200 to distinguish the fine-grained branch.
+2. Calculate the plasticity index: PI = LL − PL.
+3. Use the liquid limit to distinguish low and high plasticity.
+4. Use the Casagrande A-line relationship to distinguish clay-like and silt-like behavior.
 
-### 🟦 USCS Model — `USCS_Soil_Model.slx`
+The original README lists these output symbols:
 
-> **Standard:** ASTM D2487 — *Unified Soil Classification System*
+| Symbol | General description |
+|---|---|
+| CH | Inorganic clay of high plasticity |
+| CL | Inorganic clay of low plasticity |
+| MH | Inorganic silt of high plasticity |
+| ML | Inorganic silt of low plasticity |
 
-Classifies fine-grained soils using plasticity characteristics derived from Atterberg limits.
+This is not the full USCS decision process. A complete classification also considers soil composition, organic content where relevant, and particle-size distribution. Coarse-grained groups such as GW, GP, SW, and SP require gradation data and, where applicable, fines characteristics. The current three-input description does not provide those data.
 
-**Possible Output Symbols:**
+![USCS Simulink model](Report/USCS%20MODEL.png)
 
-| Symbol | Soil Type | Description |
-|--------|-----------|-------------|
-| `CH` | High-plasticity Clay | Expansive, compressible — poor foundation material |
-| `CL` | Low-plasticity Clay | Moderate plasticity, common subgrade soil |
-| `MH` | High-plasticity Silt | Elastic, frost-susceptible |
-| `ML` | Low-plasticity Silt | Low plasticity, frost-susceptible |
+## AASHTO model
 
-**Decision Logic (simplified):**
+AASHTO M 145 classifies soils and soil-aggregate mixtures for highway subgrade applications. The original project lists the following family of groups:
 
-```
-IF % Passing #200 ≥ 50 → Fine-Grained Soil
-  Plasticity Index (PI) = LL - PL
-  IF LL ≥ 50 → High Plasticity (H)
-  ELSE       → Low Plasticity (L)
+| Group | Broad description |
+|---|---|
+| A-1 | Gravel and sand mixtures with limited fines |
+| A-2 | Gravel and sand with silty or clayey fines |
+| A-3 | Fine sand |
+| A-4 and A-5 | Silty soils |
+| A-6 and A-7 | Clayey soils |
 
-  IF plots ABOVE A-line → Clay (C)
-  ELSE                  → Silt (M)
-```
+The exact group assignment depends on the required particle-size fractions and Atterberg limits. A complete AASHTO classification uses more sieve information than the percentage passing No. 200 alone; Group Index may also be required for subgrade evaluation. Therefore, any AASHTO symbol produced by this model should be treated as a limited demonstration until the full input set and calculation logic have been verified.
 
-![USCS Model](Report/USCS%20MODEL.png)
+![AASHTO Simulink model](Report/AASHTO%20MODEL.png)
 
----
+## Worked plasticity example
 
-### 🟧 AASHTO Model — `AASHTO_Soil_Model.slx`
+The following values are used to illustrate the plasticity calculations:
 
-> **Standard:** AASHTO M 145 — *Classification of Soils and Soil-Aggregate Mixtures*
+~~~text
+Percentage passing No. 200 sieve = 60%
+Liquid Limit (LL)                 = 55
+Plastic Limit (PL)                = 28
+Plasticity Index (PI)             = 27
+~~~
 
-Assesses soil suitability for use as **road subgrade material** in pavement construction.
+The plasticity index is:
 
-**Output Groups (A-Scale):**
+~~~text
+PI = LL − PL = 55 − 28 = 27
+~~~
 
-| Group | Description | Subgrade Quality |
-|-------|-------------|-----------------|
-| `A-1` | Stone fragments, gravel, sand | ⭐⭐⭐ Excellent |
-| `A-2` | Silty or clayey gravel/sand | ⭐⭐⭐ Good |
-| `A-3` | Fine sand | ⭐⭐ Good |
-| `A-4` | Silty soil | ⭐⭐ Fair |
-| `A-5` | Silty soil (elastic) | ⭐ Poor |
-| `A-6` | Clayey soil | ⭐ Poor |
-| `A-7-5` | Clayey soil (elastic) | ⭐ Poor |
-| `A-7-6` | Clayey soil (expansive) | ⭐ Very Poor |
+The original project reports a CH output for its USCS model and an A-7-6 output for its AASHTO model for this example. Treat these as the model's reported outputs, not an independently verified full-standard classification. A laboratory report should include the complete required gradation and plasticity data and the applicable group-index calculation.
 
-![AASHTO Model](Report/AASHTO%20MODEL.png)
+## Repository layout
 
----
-
-## 🧪 Example Run
-
-Here's a complete worked example using a high-plasticity clay sample:
-
-### Inputs
-
-```yaml
-Percent Passing #200 Sieve:  60%
-Liquid Limit (LL):           55
-Plastic Limit (PL):          28
-Plasticity Index (PI):       27   # Computed: LL - PL
-```
-
-### Results
-
-<table>
-<tr>
-<td align="center" width="50%">
-
-**🟦 USCS Output**
-
-```
-CH
-(High-Plasticity Clay)
-```
-
-LL = 55 > 50 → High plasticity  
-PI = 27 → Plots above A-line → Clay
-
-</td>
-<td align="center" width="50%">
-
-**🟧 AASHTO Output**
-
-```
-A-7-6
-(Expansive Clayey Soil)
-```
-
-High fines + high LL + high PI  
-→ Poorest subgrade category
-
-</td>
-</tr>
-</table>
-
-> ✅ Both models correctly identify this as a high-plasticity clay — a soil type that engineers must treat carefully due to its **shrink-swell behavior** and **low bearing capacity**.
-
----
-
-## 🗂️ Repository Structure
-
-```
+~~~text
 Simulink-Soil-Classification/
-│
-├── 📁 USCS_Model/
-│   └── USCS_Soil_Model.slx          # USCS Simulink model
-│
-├── 📁 AASHTO_Model/
-│   └── AASHTO_Soil_Model.slx        # AASHTO Simulink model
-│
-├── 📁 Report/
-│   ├── USCS MODEL.png               # USCS model screenshot
-│   └── AASHTO MODEL.png             # AASHTO model screenshot
-│
-├── LICENSE                          # MIT License
-└── README.md                        # This file
-```
+├── USCS_Model/
+│   └── USCS_Soil_Model.slx
+├── AASHTO_Model/
+│   └── AASHTO_Soil_Model.slx
+├── Report/
+│   ├── USCS MODEL.png
+│   └── AASHTO MODEL.png
+├── LICENSE
+└── README.md
+~~~
+
+## Development priorities
+
+- [ ] Add sieve-analysis inputs required for coarse-grained USCS groups.
+- [ ] Implement and test the full USCS decision tree, including gradation and fines criteria.
+- [ ] Add the additional AASHTO sieve fractions required by M 145.
+- [ ] Implement Group Index calculation and clearly distinguish group classification from subgrade evaluation.
+- [ ] Add input validation for impossible values, including PL greater than LL.
+- [ ] Add reference test cases with independently checked expected classifications.
+- [ ] Document the exact standard editions, clauses, equations, and assumptions used by each block.
+- [ ] Compare Simulink outputs against hand calculations and verified laboratory classifications.
+
+## References
+
+Use the editions and amendments specified by the relevant project or authority. Consult the original standards for authoritative classification rules:
+
+- ASTM D2487 — Standard Practice for Classification of Soils for Engineering Purposes (Unified Soil Classification System).
+- AASHTO M 145 — Classification of Soils and Soil-Aggregate Mixtures for Highway Construction Purposes.
+- [ASTM International](https://www.astm.org/)
+- [AASHTO](https://www.transportation.org/)
+
+## Author
+
+Ahmad Akram — [GitHub](https://github.com/Ahmad-Akram7)
 
 ---
 
-## 🔑 Key Concepts Glossary
-
-| Term | Definition |
-|------|-----------|
-| **Sieve #200** | 0.075 mm opening — separates fine from coarse-grained soils |
-| **Liquid Limit (LL)** | Water content at which soil transitions from plastic to liquid state |
-| **Plastic Limit (PL)** | Water content below which soil behaves as a semi-solid |
-| **Plasticity Index (PI)** | PI = LL − PL; measures the range of plastic behavior |
-| **A-line** | Boundary on the Casagrande plasticity chart separating clays (C) from silts (M) |
-| **USCS** | Unified Soil Classification System — general geotechnical use |
-| **AASHTO** | American Association of State Highway and Transportation Officials standard |
-
----
-
-## 🤝 Contributing
-
-Contributions are warmly welcomed! Here's how to get involved:
-
-1. **Fork** the repository
-2. **Create** a feature branch: `git checkout -b feature/coarse-grained-uscs`
-3. **Commit** your changes: `git commit -m 'Add coarse-grained soil classification'`
-4. **Push** to the branch: `git push origin feature/coarse-grained-uscs`
-5. **Open** a Pull Request
-
-### 💡 Ideas for Contributions
-
-- [ ] Add coarse-grained USCS classification (GW, GP, SW, SP…)
-- [ ] Extend AASHTO to include Group Index (GI) calculation
-- [ ] Add a MATLAB Live Script companion for step-by-step walkthroughs
-- [ ] Create a standalone App Designer GUI for non-Simulink users
-- [ ] Add input validation blocks for out-of-range values
-
-Please open an [issue](https://github.com/Ahmad-Akram7/Simulink-Soil-Classification/issues) first for major changes so we can discuss the approach.
-
----
-
-## 📄 License
-
-This project is released under the **MIT License** — free to use, modify, and distribute.  
-See the [LICENSE](LICENSE) file for full details.
-
----
-
-<div align="center">
-
-**Built for engineers, by engineers.**  
-If this saved you time, consider ⭐ starring the repo!
-
-*Made with ☕ and a deep appreciation for geotechnical engineering*
-
-</div>
+**Portfolio status:** Academic Simulink demonstration. It illustrates selected classification concepts and needs broader inputs, verification cases, and technical review before it can be described as a standards-compliant classification tool.
